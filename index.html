@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Wallet - Sudan</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Dashboard -->
+    <div class="container" id="dashboard">
+        <header>
+            <h1>محفظتي</h1>
+            <button class="lang-toggle" onclick="toggleLanguage()">English</button>
+        </header>
+        <section class="balance">
+            <h2>رصيدك</h2>
+            <p class="amount">25,000 ج.س</p>
+            <span class="currency-toggle">SDG | USD</span>
+        </section>
+        <section class="actions">
+            <button onclick="showBillPayment()">دفع الفواتير</button>
+            <button onclick="showP2PTransfer()">تحويل نقدي</button>
+            <button onclick="showMessage('شحن عبر الصراف')">شحن عبر الصراف</button>
+            <button onclick="showKYC()">التحقق من الهوية</button>
+            <button onclick="showMessage('السجل')">السجل</button>
+        </section>
+        <section class="notifications">
+            <h3>الإشعارات</h3>
+            <p>فاتورة الكهرباء مستحقة: 5,000 ج.س</p>
+            <p>يرجى إكمال التحقق من الهوية لفتح ميزات إضافية</p>
+        </section>
+    </div>
+
+    <!-- Bill Payment Screen -->
+    <div class="container hidden" id="bill-payment">
+        <header>
+            <button class="back-btn" onclick="showDashboard()">رجوع</button>
+            <h1>دفع الفواتير</h1>
+        </header>
+        <section class="billers">
+            <h3>اختر الفاتورة</h3>
+            <select id="biller">
+                <option value="electricity">كهرباء</option>
+                <option value="gas">غاز</option>
+                <option value="mobile">شحن موبايل</option>
+            </select>
+            <input type="text" id="account-number" placeholder="رقم الحساب">
+            <input type="number" id="amount" placeholder="المبلغ (ج.س)">
+            <button onclick="payBill()">ادفع الآن</button>
+        </section>
+    </div>
+
+    <!-- KYC Verification Screen -->
+    <div class="container hidden" id="kyc-verification">
+        <header>
+            <button class="back-btn" onclick="showDashboard()">رجوع</button>
+            <h1>التحقق من الهوية</h1>
+        </header>
+        <section class="kyc-form">
+            <h3>أكمل بياناتك</h3>
+            <div class="progress-bar">
+                <div class="progress" style="width: 33%"></div>
+            </div>
+            <p class="progress-text">الخطوة 1 من 3: المعلومات الشخصية</p>
+            <input type="text" id="full-name" placeholder="الاسم الكامل">
+            <input type="text" id="national-id" placeholder="رقم الهوية الوطنية">
+            <input type="tel" id="phone-number" placeholder="رقم الهاتف">
+            <input type="text" id="address" placeholder="العنوان">
+            <button onclick="goToDocumentUpload()">التالي</button>
+        </section>
+        <section class="kyc-document hidden">
+            <h3>رفع المستندات</h3>
+            <p class="progress-text">الخطوة 2 من 3: رفع الهوية</p>
+            <input type="file" id="id-document" accept="image/*">
+            <p class="hint">ارفع صورة واضحة لهويتك الوطنية أو جواز السفر</p>
+            <button onclick="goToSelfie()">التالي</button>
+            <button onclick="goBackToForm()">رجوع</button>
+        </section>
+        <section class="kyc-selfie hidden">
+            <h3>التقاط صورة شخصية</h3>
+            <p class="progress-text">الخطوة 3 من 3: صورة شخصية</p>
+            <input type="file" id="selfie" accept="image/*">
+            <p class="hint">التقط صورة واضحة لوجهك في إضاءة جيدة</p>
+            <button onclick="submitKYC()">إرسال للتحقق</button>
+            <button onclick="goBackToDocument()">رجوع</button>
+        </section>
+    </div>
+
+    <!-- P2P Transfer Screen -->
+    <div class="container hidden" id="p2p-transfer">
+        <header>
+            <button class="back-btn" onclick="showDashboard()">رجوع</button>
+            <h1>تحويل نقدي</h1>
+        </header>
+        <section class="p2p-form">
+            <h3>تفاصيل التحويل</h3>
+            <div class="progress-bar">
+                <div class="progress" style="width: 50%"></div>
+            </div>
+            <p class="progress-text">الخطوة 1 من 2: إدخال التفاصيل</p>
+            <input type="tel" id="recipient-phone" placeholder="رقم هاتف المستلم">
+            <input type="number" id="transfer-amount" placeholder="المبلغ (ج.س)">
+            <select id="merchant">
+                <option value="">اختر تاجر</option>
+                <option value="merchant1">تاجر 1 - الخرطوم</option>
+                <option value="merchant2">تاجر 2 - أم درمان</option>
+                <option value="merchant3">تاجر 3 - بحري</option>
+            </select>
+            <div class="map-placeholder">خريطة: عرض مواقع التجار القريبين</div>
+            <button onclick="goToP2PConfirm()">التالي</button>
+        </section>
+        <section class="p2p-confirm hidden">
+            <h3>تأكيد التحويل</h3>
+            <p class="progress-text">الخطوة 2 من 2: التأكيد</p>
+            <p>المستلم: <span id="confirm-recipient"></span></p>
+            <p>المبلغ: <span id="confirm-amount"></span> ج.س</p>
+            <p>التاجر: <span id="confirm-merchant"></span></p>
+            <input type="text" id="otp" placeholder="أدخل رمز OTP">
+            <button onclick="submitP2P()">إرسال الطلب</button>
+            <button onclick="goBackToP2PForm()">رجوع</button>
+        </section>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="bottom-nav">
+        <button class="active">الرئيسية</button>
+        <button>الفواتير</button>
+        <button>التحويل</button>
+        <button>السجل</button>
+        <button>الإعدادات</button>
+    </nav>
+
+    <script src="index.js"></script>
+</body>
+</html>
